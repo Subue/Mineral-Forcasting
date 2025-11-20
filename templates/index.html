@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mineral Forecast Dashboard</title>
+    
+    <style>
+        /* --- Background Image Styling --- */
+        body {
+            /* This is a placeholder background image from unsplash.com.
+              REPLACE THIS URL with a URL to your own image, or
+              save an image file (e.g., 'background.jpg') in a 'static' 
+              folder and use: url('/static/background.jpg') 
+            */
+            background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2070&auto=format&fit=crop');
+            
+            background-size: cover;      /* Cover the entire page */
+            background-position: center; /* Center the image */
+            background-attachment: fixed;/* Image stays in place on scroll */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333; /* Default text color */
+        }
+
+        /* --- Content Container --- */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto; /* Center the container */
+            padding: 25px 40px;
+            /* Semi-transparent white background for readability */
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: #003366;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        /* --- Form Styling --- */
+        form {
+            background-color: #f4f7f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Space between label, select, and button */
+        }
+
+        form label {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        select, button {
+            font-size: 1em;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        select {
+            flex-grow: 1; /* Allows select box to take available space */
+        }
+
+        button {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #004494;
+        }
+
+        /* --- Plotly Plot Container --- */
+        .plot-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        /* --- Info Message --- */
+        .alert {
+            padding: 15px 20px;
+            margin: 20px 0;
+            background-color: #fff3cd;
+            color: #664d03;
+            border: 1px solid #ffecb5;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        /* --- Table Styling (to match pandas 'table' classes) --- */
+        .table-container {
+            overflow-x: auto; /* Allow horizontal scrolling for wide tables */
+        }
+        
+        .dataframe {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9em;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .dataframe th, .dataframe td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        .dataframe th {
+            background-color: #004a99;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* This class comes from your pandas .to_html() */
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f9f9f9;
+        }
+        
+        .dataframe tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Mineral Forecast </h1>
+
+        <form action="/" method="POST">
+            <label for="mineral-select">Select Mineral:</label>
+            
+            <select name="mineral_select" id="mineral-select">
+                
+                {% for mineral in minerals_list %}
+                    <option value="{{ mineral }}" 
+                        
+                        {% if mineral == selected_mineral %}
+                            selected
+                        {% endif %}
+                    
+                    >{{ mineral }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit">Generate Report</button>
+        </form>
+
+        
+        {% if plot_html %}
+            <h2>Forecast Plot for {{ selected_mineral }}</h2>
+            <div class="plot-container">
+                {{ plot_html | safe }}
+            </div>
+        {% elif info_message %}
+            <div class="alert">
+                <strong>Note:</strong> {{ info_message }}
+            </div>
+        {% endif %}
+
+
+        <h2>Forecast Data for {{ selected_mineral }}</h2>
+        <div class="table-container">
+            {{ table_html | safe }}
+        </div>
+
+    </div> </body>
+</html>
